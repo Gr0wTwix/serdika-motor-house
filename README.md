@@ -51,7 +51,7 @@ full-screen gallery and an inspection report, then enquire, book a viewing or re
 | Styling | Tailwind CSS 4 with design tokens in `src/index.css` |
 | Routing | A small query-string router (`src/lib/router.ts`): works on any static host without rewrite rules |
 | Images | Unsplash CDN, served as AVIF/WebP with responsive `srcset` and CDN-side cropping |
-| Hosting | Vercel (static build) |
+| Hosting | Vercel (static build), with a strict Content Security Policy and other security headers in `vercel.json` |
 
 No UI framework, state library or router package: the only runtime dependencies are `react` and `react-dom`.
 
