@@ -9,8 +9,8 @@ describe("monthlyPayment", () => {
     const r = monthlyPayment({ price: 120000, deposit: 20000, months: 60, ratePercent: 6 });
     expect(r.financed).toBe(100000);
     expect(r.monthly).toBe(1933.28);
-    expect(r.totalPayable).toBeCloseTo(20000 + 1933.28 * 60, 2);
-    expect(r.interest).toBeCloseTo(1933.28 * 60 - 100000, 2);
+    expect(r.interest).toBe(15996.81);
+    expect(r.totalPayable).toBe(135996.81);
   });
 
   it("divides evenly at 0% interest", () => {
@@ -20,11 +20,26 @@ describe("monthlyPayment", () => {
     expect(r.totalPayable).toBe(60000);
   });
 
-  it("rounds the monthly amount to cents and builds the totals from that rounded amount", () => {
+  it("rounds the monthly amount to cents without letting the rounding leak into the totals", () => {
+    // 10 000 over 3 months is 3 333.33 a month; the last payment takes up the missing cent.
     const r = monthlyPayment({ price: 10000, deposit: 0, months: 3, ratePercent: 0 });
     expect(r.monthly).toBe(3333.33);
-    expect(r.totalPayable).toBe(9999.99);
-    expect(Number.isInteger(Math.round(r.totalPayable * 100))).toBe(true);
+    expect(r.totalPayable).toBe(10000);
+    expect(r.interest).toBe(0);
+    const odd = monthlyPayment({ price: 145000, deposit: 50000, months: 36, ratePercent: 0 });
+    expect(odd.monthly).toBe(2638.89);
+    expect(odd.totalPayable).toBe(145000);
+    expect(odd.interest).toBe(0);
+  });
+
+  it("always adds up: deposit + amount financed + interest = total to pay", () => {
+    for (const months of [12, 36, 60, 84])
+      for (const ratePercent of [0, 3.5, 7.9, 30])
+        for (const deposit of [0, 12345, 29000]) {
+          const r = monthlyPayment({ price: 145000, deposit, months, ratePercent });
+          expect(Math.round((deposit + r.financed + r.interest) * 100), `${months}/${ratePercent}/${deposit}`).toBe(Math.round(r.totalPayable * 100));
+          expect(Math.abs(r.monthly * months - (r.financed + r.interest))).toBeLessThan(months * 0.005 + 0.001);
+        }
   });
 
   it("finances nothing when the deposit covers the price", () => {

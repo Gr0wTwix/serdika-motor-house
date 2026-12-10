@@ -19,11 +19,11 @@ export interface FinanceInput {
 export interface FinanceResult {
   /** Price minus deposit. */
   financed: number;
-  /** One monthly payment, rounded to cents. */
+  /** One monthly payment, rounded to cents (the last one may differ by a few cents). */
   monthly: number;
   /** Everything paid on top of the amount financed. */
   interest: number;
-  /** Deposit plus all monthly payments. */
+  /** Deposit plus amount financed plus interest. */
   totalPayable: number;
 }
 
@@ -38,10 +38,11 @@ export function monthlyPayment(input: FinanceInput): FinanceResult {
   if (financed === 0 || months === 0) return { financed: 0, monthly: 0, interest: 0, totalPayable: price };
 
   const r = Math.max(0, finite(input.ratePercent)) / 100 / 12; // monthly rate
-  const monthly = cents(r === 0 ? financed / months : (financed * r) / (1 - (1 + r) ** -months));
-  // Totals are built from the rounded payment: that is what would actually be paid.
-  const paid = cents(monthly * months);
-  return { financed, monthly, interest: Math.max(0, cents(paid - financed)), totalPayable: cents(deposit + paid) };
+  const exact = r === 0 ? financed / months : (financed * r) / (1 - (1 + r) ** -months);
+  // Totals come from the unrounded payment, as if the last instalment took up the rounding.
+  // Otherwise 0% interest could show a few cents of "interest".
+  const interest = Math.max(0, cents(exact * months - financed));
+  return { financed, monthly: cents(exact), interest, totalPayable: cents(deposit + financed + interest) };
 }
 
 /** The example shown next to the price: the same calculation with the site's default assumptions. */
