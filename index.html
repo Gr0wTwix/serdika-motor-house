@@ -15,11 +15,21 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 
     <link rel="preconnect" href="https://images.unsplash.com" crossorigin />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Both typefaces are on screen at first paint (headline: Inter Tight, everything else: Manrope).
+         Same files as the @font-face rules in src/index.css; the build replaces the paths with hashed ones. -->
     <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap"
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin
+      href="/node_modules/@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2"
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin
+      href="/node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2"
     />
     <!-- Hero image preload (LCP). Keep in sync with HERO_PHOTO in src/data/site.ts -->
     <link
