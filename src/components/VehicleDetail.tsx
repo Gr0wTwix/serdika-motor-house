@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Lightbox } from "./Lightbox";
-import { getDossier } from "../data/dossier";
+import { getDossier, type InspectionItem } from "../data/dossier";
 import { site } from "../data/site";
 import type { Vehicle } from "../data/types";
 import { vehicles, vehicleTitle } from "../data/vehicles";
@@ -9,7 +9,7 @@ import { ArrowLeft, Check } from "./Icons";
 import { Img } from "./Img";
 import { useInquiry } from "./Inquiry";
 import { VehicleCard } from "./VehicleCard";
-import { INVENTORY_HREF, inventoryReturnHref } from "../lib/router";
+import { INVENTORY_HREF, inventoryReturnHref, usePageMeta } from "../lib/router";
 
 /**
  * Related cars ranked by how a buyer would compare them: price first, then intended use.
@@ -26,6 +26,20 @@ function similarVehicles(v: Vehicle, count = 3) {
     .filter((x) => x.slug !== v.slug)
     .sort((a, b) => score(a) - score(b))
     .slice(0, count);
+}
+
+/** "Passed" / "Noted" label of an inspection item. Phones show it beside the heading, wider screens beside the result. */
+function InspectionBadge({ status, className }: { status: InspectionItem["status"]; className: string }) {
+  const good = status === "good";
+  return (
+    <span
+      className={`mt-0.5 shrink-0 rounded-full px-2.5 py-0.5 text-[0.6875rem] font-semibold uppercase tracking-[0.1em] ${
+        good ? "bg-ink text-paper" : "border border-ink/30 text-ink"
+      } ${className}`}
+    >
+      {good ? "Passed" : "Noted"}
+    </span>
+  );
 }
 
 export function VehicleDetail({ v }: { v: Vehicle }) {
@@ -58,18 +72,13 @@ export function VehicleDetail({ v }: { v: Vehicle }) {
   }, [v.slug]);
   const title = vehicleTitle(v);
 
-  useEffect(() => {
-    setActive(0);
-    const prevTitle = document.title;
-    const meta = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-    const prevDesc = meta?.content ?? "";
-    document.title = `${v.year} ${title} — ${formatPrice(v.price)} | ${site.name} (demo)`;
-    if (meta) meta.content = `${v.year} ${title}, ${formatKm(v.mileageKm)}, ${v.fuel.toLowerCase()}, ${v.transmission.toLowerCase()}. ${v.summary} Sample listing on a demo website.`;
-    return () => {
-      document.title = prevTitle;
-      if (meta) meta.content = prevDesc;
-    };
-  }, [v, title]);
+  usePageMeta(
+    `${v.year} ${title} — ${formatPrice(v.price)} | ${site.name} (demo)`,
+    `${v.year} ${title}, ${formatKm(v.mileageKm)}, ${v.fuel.toLowerCase()}, ${v.transmission.toLowerCase()}. ${v.summary} Sample listing on a demo website.`,
+  );
+
+  // Another car (from "Comparable cars") starts at its first photo.
+  useEffect(() => setActive(0), [v]);
 
   const photo = v.photos[active] ?? v.photos[0]!;
   const dossier = useMemo(() => getDossier(v), [v]);
@@ -235,23 +244,11 @@ export function VehicleDetail({ v }: { v: Vehicle }) {
               <div key={it.area} className="grid gap-1 border-b border-ink/10 py-4 text-[0.9375rem] sm:grid-cols-[13rem_1fr] sm:gap-6">
                 <dt className="flex items-start justify-between gap-3 font-semibold sm:justify-start">
                   {it.area}
-                  <span
-                    className={`mt-0.5 shrink-0 rounded-full px-2.5 py-0.5 text-[0.6875rem] font-semibold uppercase tracking-[0.1em] sm:hidden ${
-                      it.status === "good" ? "bg-ink text-paper" : "border border-ink/30 text-ink"
-                    }`}
-                  >
-                    {it.status === "good" ? "Passed" : "Noted"}
-                  </span>
+                  <InspectionBadge status={it.status} className="sm:hidden" />
                 </dt>
                 <dd className="flex items-start justify-between gap-4 text-ink/80">
                   <span>{it.result}</span>
-                  <span
-                    className={`mt-0.5 hidden shrink-0 rounded-full px-2.5 py-0.5 text-[0.6875rem] font-semibold uppercase tracking-[0.1em] sm:inline-block ${
-                      it.status === "good" ? "bg-ink text-paper" : "border border-ink/30 text-ink"
-                    }`}
-                  >
-                    {it.status === "good" ? "Passed" : "Noted"}
-                  </span>
+                  <InspectionBadge status={it.status} className="hidden sm:inline-block" />
                 </dd>
               </div>
             ))}

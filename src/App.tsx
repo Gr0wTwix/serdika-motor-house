@@ -3,11 +3,12 @@ import { Featured, MakesStrip } from "./components/Featured";
 import { Header } from "./components/Header";
 import { Hero } from "./components/Hero";
 import { InquiryProvider } from "./components/Inquiry";
-import { defaultFilters, filtersFromSearch, filtersToSearch, Inventory, type Filters } from "./components/Inventory";
+import { Inventory } from "./components/Inventory";
 import { Faq, Footer, SellTrade, Services, Story, Visit } from "./components/Sections";
 import { NotFound, VehicleDetail } from "./components/VehicleDetail";
 import { site } from "./data/site";
 import { getVehicle, vehicles } from "./data/vehicles";
+import { defaultFilters, filtersFromSearch, filtersToSearch, type Filters } from "./lib/filters";
 import { useReveal } from "./lib/reveal";
 import {
   lastNavigation,
