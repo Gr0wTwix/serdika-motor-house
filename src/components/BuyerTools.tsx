@@ -35,7 +35,7 @@ export function SaveButton({ v, variant = "overlay", className = "" }: { v: Vehi
 export function CompareButton({ v, variant = "text", className = "" }: { v: Vehicle; variant?: "text" | "button"; className?: string }) {
   const on = useCompare().includes(v.slug);
   const box = (
-    <span aria-hidden className={`grid size-4 shrink-0 place-items-center border transition-colors ${on ? "border-ink bg-ink text-paper" : "border-ink/55"}`}>
+    <span aria-hidden className={`grid size-4 shrink-0 place-items-center border ${on ? "border-ink bg-ink text-paper" : "border-ink/55"}`}>
       {on && <Check width={12} height={12} strokeWidth={2.4} />}
     </span>
   );
