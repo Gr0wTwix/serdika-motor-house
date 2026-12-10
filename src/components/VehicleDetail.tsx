@@ -4,7 +4,9 @@ import { getDossier, type InspectionItem } from "../data/dossier";
 import { site } from "../data/site";
 import type { Vehicle } from "../data/types";
 import { vehicles, vehicleTitle } from "../data/vehicles";
-import { formatKm, formatPrice } from "../lib/format";
+import { financeExample } from "../lib/finance";
+import { formatKm, formatNumber, formatPrice, formatPriceExact } from "../lib/format";
+import { FinanceCalculator } from "./FinanceCalculator";
 import { ArrowLeft, Check } from "./Icons";
 import { Img } from "./Img";
 import { useInquiry } from "./Inquiry";
@@ -105,6 +107,7 @@ export function VehicleDetail({ v }: { v: Vehicle }) {
     ["Previous owners", String(v.owners)],
   ];
   const similar = useMemo(() => similarVehicles(v), [v]);
+  const example = useMemo(() => financeExample(v.price), [v.price]);
 
   return (
     <main id="main" className="theme-light bg-paper pt-[4.5rem] text-ink max-lg:pb-20 lg:pt-20">
@@ -181,6 +184,14 @@ export function VehicleDetail({ v }: { v: Vehicle }) {
             </h1>
             <p className="mt-6 font-display text-3xl font-medium tracking-tight">{formatPrice(v.price)}</p>
             <p className="mt-1 text-sm text-muted-ink">Illustrative demo price · sample listing</p>
+            {/* Same function and same assumptions as the calculator below, spelled out next to the figure. */}
+            <p className="mt-3 text-sm text-muted-ink">
+              <a href="#finance" className="link-underline font-semibold text-ink">
+                For example {formatPriceExact(example.monthly)} a month
+              </a>{" "}
+              with {formatNumber(Math.round(site.finance.depositShare * 100))}% deposit over {example.months} months at{" "}
+              {formatNumber(example.ratePercent)}% a year. Illustration, not a finance offer.
+            </p>
 
             <ul className="mt-8 grid grid-cols-2 border-t border-ink/10">
               {[
@@ -231,6 +242,14 @@ export function VehicleDetail({ v }: { v: Vehicle }) {
               </li>
             ))}
           </ul>
+        </section>
+
+        <section id="finance" aria-labelledby="finance-title" className="scroll-mt-28">
+          <div className="flex flex-wrap items-baseline justify-between gap-3">
+            <h2 id="finance-title" className="text-3xl tracking-tight">Monthly payment</h2>
+            <span className="text-xs text-muted-ink">Illustration · not a finance offer</span>
+          </div>
+          <FinanceCalculator key={v.slug} price={v.price} />
         </section>
 
         {/* Evidence: inspection, history, warranty */}

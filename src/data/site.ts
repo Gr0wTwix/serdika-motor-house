@@ -36,6 +36,23 @@ export const site = {
   visitSlots: ["09:30", "11:00", "13:30", "15:00", "16:30"],
   /** Minutes kept free for one visit; a slot is offered only if the visit ends by closing time. */
   visitMinutes: 60,
+  /**
+   * Starting values of the monthly-payment illustration on each vehicle page. The dealership is
+   * fictional and offers no finance: these are example assumptions the visitor can change, and the
+   * page prints them wherever a monthly figure appears.
+   */
+  finance: {
+    /** Share of the price paid up front. */
+    depositShare: 0.2,
+    /** Number of monthly payments. */
+    months: 60,
+    /** Terms offered in the list. */
+    terms: [12, 24, 36, 48, 60, 72, 84],
+    /** Example yearly interest rate in percent. */
+    ratePercent: 7.9,
+    /** Highest rate the calculator accepts. */
+    maxRatePercent: 30,
+  },
 };
 
 export const nav = [
