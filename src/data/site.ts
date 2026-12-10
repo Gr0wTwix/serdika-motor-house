@@ -1,4 +1,4 @@
-import type { Photo } from "./types";
+import type { OpeningHours, Photo } from "./types";
 
 /**
  * Central brand + business data. Everything here is DEMO content for a fictional
@@ -8,6 +8,8 @@ import type { Photo } from "./types";
 export const site = {
   demo: true,
   name: "Serdika Motor House",
+  /** Public address, without a trailing slash. Used for canonical links, the sitemap and link previews. */
+  url: "https://serdika-motor-house.vercel.app",
   shortName: "Serdika",
   tagline: "Curated performance and luxury cars",
   city: "Sofia",
@@ -20,14 +22,37 @@ export const site = {
     street: null as string | null,
     postcode: null as string | null,
   },
-  /** Demo opening hours. */
+  /**
+   * Demo opening hours. `weekdays` uses JavaScript's numbering (0 = Sunday … 6 = Saturday).
+   * `open` and `close` are 24-hour "HH:MM"; both `null` means the day is by appointment only.
+   * The visit form reads these, so the times it offers always match what the site prints.
+   */
   hours: [
-    { days: "Monday – Friday", time: "09:00 – 18:30" },
-    { days: "Saturday", time: "10:00 – 16:00" },
-    { days: "Sunday", time: "By appointment" },
-  ],
-  /** Time slots offered in the visit form. */
+    { days: "Monday – Friday", weekdays: [1, 2, 3, 4, 5], open: "09:00", close: "18:30" },
+    { days: "Saturday", weekdays: [6], open: "10:00", close: "16:00" },
+    { days: "Sunday", weekdays: [0], open: null, close: null },
+  ] as OpeningHours[],
+  /** Appointment start times. The visit form offers the ones that fit the chosen day's hours. */
   visitSlots: ["09:30", "11:00", "13:30", "15:00", "16:30"],
+  /** Minutes kept free for one visit; a slot is offered only if the visit ends by closing time. */
+  visitMinutes: 60,
+  /**
+   * Starting values of the monthly-payment illustration on each vehicle page. The dealership is
+   * fictional and offers no finance: these are example assumptions the visitor can change, and the
+   * page prints them wherever a monthly figure appears.
+   */
+  finance: {
+    /** Share of the price paid up front. */
+    depositShare: 0.2,
+    /** Number of monthly payments. */
+    months: 60,
+    /** Terms offered in the list. */
+    terms: [12, 24, 36, 48, 60, 72, 84],
+    /** Example yearly interest rate in percent. */
+    ratePercent: 7.9,
+    /** Highest rate the calculator accepts. */
+    maxRatePercent: 30,
+  },
 };
 
 export const nav = [

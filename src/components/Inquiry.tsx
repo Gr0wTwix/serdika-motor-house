@@ -2,10 +2,12 @@ import { createContext, useCallback, useContext, useEffect, useId, useRef, useSt
 import { site } from "../data/site";
 import { getVehicle, vehicleTitle, vehicles } from "../data/vehicles";
 import { formatPrice } from "../lib/format";
+import { validateInquiry, type InquiryErrors, type InquiryMode } from "../lib/inquiry";
+import { hoursFor, hoursLabel, isByAppointment, visitSlotsFor } from "../lib/visit";
 import { Img } from "./Img";
 import { Check, Close } from "./Icons";
 
-export type InquiryMode = "visit" | "vehicle" | "sell" | "search" | "photos";
+export type { InquiryMode };
 
 interface OpenOptions {
   mode: InquiryMode;
@@ -47,7 +49,7 @@ const COPY: Record<InquiryMode, { title: string; intro: string; submit: string }
   },
 };
 
-type Errors = Partial<Record<string, string>>;
+type Field = keyof InquiryErrors;
 
 const todayISO = () => {
   const d = new Date();
@@ -59,15 +61,20 @@ export function InquiryProvider({ children }: { children: ReactNode }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [opts, setOpts] = useState<OpenOptions>({ mode: "visit" });
   const [status, setStatus] = useState<"idle" | "submitting" | "done">("idle");
-  const [errors, setErrors] = useState<Errors>({});
+  const [errors, setErrors] = useState<InquiryErrors>({});
   const [summary, setSummary] = useState<string>("");
   const [formKey, setFormKey] = useState(0);
+  // Visit booking: the times on offer depend on the chosen day's opening hours.
+  const [visitDate, setVisitDate] = useState("");
+  const [visitTime, setVisitTime] = useState("");
   const uid = useId();
 
   const open = useCallback((o: OpenOptions) => {
     setOpts(o);
     setStatus("idle");
     setErrors({});
+    setVisitDate("");
+    setVisitTime("");
     setFormKey((k) => k + 1);
     const d = dialogRef.current;
     if (d && !d.open) d.showModal();
@@ -94,31 +101,23 @@ export function InquiryProvider({ children }: { children: ReactNode }) {
     const form = e.currentTarget;
     const data = new FormData(form);
     const val = (k: string) => String(data.get(k) ?? "").trim();
-    const next: Errors = {};
-    const short = opts.mode === "photos"; // one-car request: email and an optional note only
-    if (!short && !val("name")) next.name = "Please enter your name.";
-    const email = val("email");
-    if (!email) next.email = "Please enter your email address.";
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) next.email = "Please enter a valid email address, like name@domain.bg.";
-    const phone = val("phone");
-    if (phone && !/^[+()\d\s-]{6,}$/.test(phone)) next.phone = "Use digits, spaces and an optional leading +.";
-    if (opts.mode === "visit") {
-      const date = val("date");
-      if (!date) next.date = "Please choose a date.";
-      else if (date < todayISO()) next.date = "Please choose today or a later date.";
-      if (!val("time")) next.time = "Please choose a time.";
-    }
-    if (opts.mode === "sell") {
-      if (!val("car")) next.car = "Please enter the make and model.";
-      const year = Number(val("year"));
-      if (!year || year < 1950 || year > new Date().getFullYear() + 1) next.year = "Please enter a valid year.";
-      const mileage = val("mileage");
-      if (!mileage || Number.isNaN(Number(mileage)) || Number(mileage) < 0) next.mileage = "Please enter the mileage in km.";
-      const files = data.getAll("photos").filter((x): x is File => x instanceof File && x.size > 0);
-      if (files.length > 10) next.photos = "Please choose up to 10 photos.";
-      else if (files.some((f) => !f.type.startsWith("image/"))) next.photos = "Please choose image files only.";
-    }
-    if (opts.mode === "search" && !val("message")) next.message = "Tell us briefly what you are looking for.";
+    const next = validateInquiry(
+      opts.mode,
+      {
+        vehicle: val("vehicle"),
+        name: val("name"),
+        email: val("email"),
+        phone: val("phone"),
+        date: val("date"),
+        time: val("time"),
+        car: val("car"),
+        year: val("year"),
+        mileage: val("mileage"),
+        message: val("message"),
+        photos: data.getAll("photos").filter((x): x is File => x instanceof File && x.size > 0),
+      },
+      todayISO(),
+    );
 
     setErrors(next);
     const firstInvalid = Object.keys(next)[0];
@@ -129,8 +128,8 @@ export function InquiryProvider({ children }: { children: ReactNode }) {
 
     setStatus("submitting");
     const parts = [copy.title];
-    const v = val("vehicle");
-    if (v) parts.push(vehicleTitle(getVehicle(v)!));
+    const chosen = getVehicle(val("vehicle"));
+    if (chosen) parts.push(vehicleTitle(chosen));
     if (opts.mode === "visit") parts.push(`${val("date")} at ${val("time")}`);
     if (opts.mode === "photos") parts.push(`full photo set to ${val("email")}`);
     if (opts.mode === "sell") {
@@ -142,16 +141,24 @@ export function InquiryProvider({ children }: { children: ReactNode }) {
     window.setTimeout(() => setStatus("done"), 600);
   };
 
-  const err = (k: string) =>
+  const err = (k: Field) =>
     errors[k] ? (
       <p id={`${uid}-${k}-err`} className="field-error">
         {errors[k]}
       </p>
     ) : null;
-  const a11y = (k: string) => ({
+  const a11y = (k: Field) => ({
     "aria-invalid": errors[k] ? (true as const) : undefined,
     "aria-describedby": errors[k] ? `${uid}-${k}-err` : undefined,
   });
+
+  const dayHours = hoursFor(visitDate);
+  const slots = visitSlotsFor(visitDate);
+  const onVisitDate = (date: string) => {
+    setVisitDate(date);
+    // A time picked for another day may not exist on this one (Saturday closes earlier).
+    if (!visitSlotsFor(date).includes(visitTime)) setVisitTime("");
+  };
 
   return (
     <InquiryContext.Provider value={open}>
@@ -207,7 +214,7 @@ export function InquiryProvider({ children }: { children: ReactNode }) {
                   <label className="field-label" htmlFor={`${uid}-vehicle`}>
                     Vehicle {opts.mode === "visit" && <span className="font-normal text-muted-ink">(optional)</span>}
                   </label>
-                  <select id={`${uid}-vehicle`} name="vehicle" className="field" defaultValue={vehicle?.slug ?? ""}>
+                  <select id={`${uid}-vehicle`} name="vehicle" className="field" defaultValue={vehicle?.slug ?? ""} {...a11y("vehicle")}>
                     <option value="">{opts.mode === "visit" ? "General visit" : "Select a vehicle"}</option>
                     {vehicles.map((v) => (
                       <option key={v.slug} value={v.slug}>
@@ -215,6 +222,7 @@ export function InquiryProvider({ children }: { children: ReactNode }) {
                       </option>
                     ))}
                   </select>
+                  {err("vehicle")}
                 </div>
               )}
 
@@ -302,17 +310,41 @@ export function InquiryProvider({ children }: { children: ReactNode }) {
                 <>
                   <div>
                     <label className="field-label" htmlFor={`${uid}-date`}>Preferred date</label>
-                    <input id={`${uid}-date`} name="date" type="date" min={todayISO()} className="field" {...a11y("date")} />
+                    <input
+                      id={`${uid}-date`}
+                      name="date"
+                      type="date"
+                      min={todayISO()}
+                      className="field"
+                      value={visitDate}
+                      onChange={(e) => onVisitDate(e.target.value)}
+                      {...a11y("date")}
+                    />
                     {err("date")}
                   </div>
                   <div>
                     <label className="field-label" htmlFor={`${uid}-time`}>Preferred time</label>
-                    <select id={`${uid}-time`} name="time" className="field" defaultValue="" {...a11y("time")}>
+                    <select
+                      id={`${uid}-time`}
+                      name="time"
+                      className="field"
+                      value={visitTime}
+                      onChange={(e) => setVisitTime(e.target.value)}
+                      aria-invalid={errors.time ? true : undefined}
+                      aria-describedby={`${uid}-time-hint${errors.time ? ` ${uid}-time-err` : ""}`}
+                    >
                       <option value="" disabled>Choose a time</option>
-                      {site.visitSlots.map((t) => (
+                      {slots.map((t) => (
                         <option key={t} value={t}>{t}</option>
                       ))}
                     </select>
+                    {/* Always in the page, so screen readers announce the hours when the date changes the list of times. */}
+                    <p id={`${uid}-time-hint`} aria-live="polite" className={dayHours ? "mt-1.5 text-xs text-muted-ink" : "sr-only"}>
+                      {dayHours &&
+                        (isByAppointment(dayHours)
+                          ? `${dayHours.days} is by appointment: we will confirm the time with you.`
+                          : `${dayHours.days}: open ${hoursLabel(dayHours)}.`)}
+                    </p>
                     {err("time")}
                   </div>
                 </>

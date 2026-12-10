@@ -3,6 +3,7 @@ import { faq, principles, sellBring, sellChecks, sellSteps, services } from "../
 import { SELL_PHOTO, STORY_PHOTO, nav, site } from "../data/site";
 import type { Service } from "../data/types";
 import { INVENTORY_HREF } from "../lib/router";
+import { hoursLabel } from "../lib/visit";
 import { ArrowRight, Check, Plus } from "./Icons";
 import { Img } from "./Img";
 import { useInquiry } from "./Inquiry";
@@ -290,7 +291,7 @@ export function Visit() {
               {site.hours.map((h) => (
                 <div key={h.days} className="flex justify-between gap-4 border-b border-white/15 py-3">
                   <dt className="whitespace-nowrap text-paper/75">{h.days}</dt>
-                  <dd className="whitespace-nowrap text-right">{h.time}</dd>
+                  <dd className="whitespace-nowrap text-right">{hoursLabel(h)}</dd>
                 </div>
               ))}
             </dl>
@@ -352,7 +353,7 @@ export function Footer() {
           <ul className="mt-5 grid gap-3 text-[0.9375rem] text-paper/80">
             {site.hours.map((h) => (
               <li key={h.days}>
-                {h.days}<br /><span className="text-muted">{h.time}</span>
+                {h.days}<br /><span className="text-muted">{hoursLabel(h)}</span>
               </li>
             ))}
           </ul>

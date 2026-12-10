@@ -1,0 +1,71 @@
+<!doctype html>
+<!--
+  Source of public/og.png, the 1200×630 image shown when a link to the site is shared.
+  It is not part of the website. To update the image: start `npm run dev`, open
+  http://localhost:5183/scripts/og-image.html in a 1200×630 window and save a screenshot
+  as public/og.png. Colours and typefaces are the Showroom Mono tokens from src/index.css.
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="robots" content="noindex" />
+    <title>Link-preview image (1200×630)</title>
+    <style>
+      @font-face {
+        font-family: "Inter Tight";
+        font-weight: 400 600;
+        src: url("../node_modules/@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Manrope";
+        font-weight: 400 700;
+        src: url("../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2") format("woff2");
+      }
+      html, body { margin: 0; }
+      html { width: 1200px; height: 630px; overflow: hidden; }
+      body {
+        position: relative;
+        box-sizing: border-box;
+        width: 1200px;
+        height: 630px;
+        padding: 56px 64px 44px;
+        overflow: hidden;
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        background: #0b0d10;
+        color: #fcfcfc;
+        font-family: "Manrope", sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      /* The mark from the favicon, large and tone on tone, like an emblem pressed into the wall. */
+      .og-mark { position: absolute; right: -70px; top: -45px; width: 720px; height: 720px; }
+      .og-top, .og-bottom { position: relative; display: flex; align-items: center; justify-content: space-between; }
+      .og-wordmark { display: inline-flex; flex-direction: column; line-height: 1; }
+      .og-wordmark b { font-family: "Inter Tight", sans-serif; font-size: 25px; font-weight: 600; letter-spacing: 0.32em; }
+      .og-wordmark span { margin-top: 7px; font-size: 14px; font-weight: 600; letter-spacing: 0.42em; color: rgb(252 252 252 / 0.6); }
+      .og-pill { padding: 9px 18px; border: 1px solid rgb(252 252 252 / 0.28); border-radius: 999px; font-size: 13px; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; }
+      .og-middle { position: relative; align-self: end; padding-bottom: 46px; }
+      .og-eyebrow { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: #c8ccd2; }
+      .og-title { margin: 22px 0 0; font-family: "Inter Tight", sans-serif; font-size: 92px; font-weight: 500; line-height: 0.98; letter-spacing: -0.04em; }
+      .og-title span { color: #c8ccd2; }
+      .og-bottom { padding-top: 22px; border-top: 1px solid rgb(255 255 255 / 0.15); font-size: 17px; color: #a8aeb6; }
+    </style>
+  </head>
+  <body>
+    <svg class="og-mark" viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M43 21c-2.5-2.5-6.5-4-11-4-6.5 0-11 3-11 8.5C21 37 43 31.5 43 42.5 43 48 38.5 51 32 51c-5 0-9-1.8-12-4.5" fill="none" stroke="#16191e" stroke-width="4.5" />
+    </svg>
+    <div class="og-top">
+      <div class="og-wordmark"><b>SERDIKA</b><span>MOTOR HOUSE</span></div>
+      <div class="og-pill">Portfolio demo</div>
+    </div>
+    <div class="og-middle">
+      <p class="og-eyebrow">Sofia · Pre-owned performance &amp; luxury</p>
+      <h1 class="og-title">Exceptional cars,<br /><span>chosen with care<br />in Sofia.</span></h1>
+    </div>
+    <div class="og-bottom">
+      <span>serdika-motor-house.vercel.app</span>
+      <span>Fictional dealership · sample inventory</span>
+    </div>
+  </body>
+</html>

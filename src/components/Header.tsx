@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import type { Page } from "../lib/router";
+import { SAVED_HREF, type Page } from "../lib/router";
 import { nav, site } from "../data/site";
-import { Close, Menu } from "./Icons";
+import { useSaved } from "../lib/buyer-stores";
+import { Close, Heart, Menu } from "./Icons";
 import { useInquiry } from "./Inquiry";
 
 export function Wordmark({ className = "" }: { className?: string }) {
@@ -17,6 +18,9 @@ export function Header({ alwaysSolid = false, current }: { alwaysSolid?: boolean
   const [scrolled, setScrolled] = useState(false);
   const menuRef = useRef<HTMLDialogElement>(null);
   const openInquiry = useInquiry();
+  const savedCount = useSaved().length;
+  const savedLabel = `Saved cars (${savedCount})`;
+  const countBadge = "grid h-5 min-w-5 place-items-center rounded-full bg-silver px-1 text-[0.6875rem] font-semibold leading-none text-ink";
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -56,17 +60,28 @@ export function Header({ alwaysSolid = false, current }: { alwaysSolid?: boolean
         </nav>
 
         <div className="flex items-center gap-2">
+          {/* Phones have no room for a fourth item here: the menu button carries the count and the menu has the link. */}
+          <a
+            href={SAVED_HREF}
+            aria-label={savedLabel}
+            aria-current={current === "saved" ? "page" : undefined}
+            className="relative hidden size-11 place-items-center rounded-full text-paper hover:bg-white/10 sm:grid"
+          >
+            <Heart width={22} height={22} filled={current === "saved"} />
+            {savedCount > 0 && <span aria-hidden className={`absolute -right-1 top-0 ${countBadge}`}>{savedCount}</span>}
+          </a>
           <button type="button" className="btn btn-silver min-h-11 px-5 text-sm" onClick={() => openInquiry({ mode: "visit" })}>
             Book a visit
           </button>
           <button
             type="button"
-            className="grid size-11 place-items-center rounded-full text-paper hover:bg-white/10 lg:hidden"
-            aria-label="Open menu"
+            className="relative grid size-11 place-items-center rounded-full text-paper hover:bg-white/10 lg:hidden"
+            aria-label={savedCount > 0 ? `Open menu (${savedCount} saved ${savedCount === 1 ? "car" : "cars"})` : "Open menu"}
             aria-haspopup="dialog"
             onClick={() => menuRef.current?.showModal()}
           >
             <Menu width={22} height={22} />
+            {savedCount > 0 && <span aria-hidden className={`absolute right-0 top-0 sm:hidden ${countBadge}`}>{savedCount}</span>}
           </button>
         </div>
       </div>
@@ -98,6 +113,17 @@ export function Header({ alwaysSolid = false, current }: { alwaysSolid?: boolean
                 </a>
               </li>
             ))}
+            <li className="border-b border-white/10">
+              <a
+                href={SAVED_HREF}
+                aria-current={current === "saved" ? "page" : undefined}
+                aria-label={savedLabel}
+                className="flex min-h-16 items-center justify-between font-display text-3xl tracking-tight aria-[current=page]:text-silver"
+              >
+                Saved cars
+                <span aria-hidden className={countBadge}>{savedCount}</span>
+              </a>
+            </li>
           </ul>
           <button
             type="button"

@@ -12,14 +12,33 @@
     <meta property="og:title" content="Serdika Motor House (demo)" />
     <meta property="og:description" content="Curated performance and luxury cars in Sofia, Bulgaria. Fictional dealership with sample inventory." />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Serdika Motor House" />
+    <!-- Keep the address in step with site.url in src/data/site.ts (checked by tests/seo.test.ts).
+         There is no canonical link here on purpose: src/lib/router.ts sets it for the page being shown. -->
+    <meta property="og:url" content="https://serdika-motor-house.vercel.app/" />
+    <meta property="og:image" content="https://serdika-motor-house.vercel.app/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Serdika Motor House: exceptional cars, chosen with care in Sofia. Portfolio demo of a fictional dealership." />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 
     <link rel="preconnect" href="https://images.unsplash.com" crossorigin />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Both typefaces are on screen at first paint (headline: Inter Tight, everything else: Manrope).
+         Same files as the @font-face rules in src/index.css; the build replaces the paths with hashed ones. -->
     <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap"
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin
+      href="/node_modules/@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2"
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin
+      href="/node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2"
     />
     <!-- Hero image preload (LCP). Keep in sync with HERO_PHOTO in src/data/site.ts -->
     <link

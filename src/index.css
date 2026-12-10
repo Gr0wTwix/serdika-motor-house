@@ -1,4 +1,30 @@
-@import "tailwindcss";
+/* Class names are read from the site's own files only (src/ and 404.html), not from tests, scripts or docs. */
+@import "tailwindcss" source(none);
+@source "./";
+@source "../404.html";
+
+/*
+ * Self-hosted typefaces (Fontsource packages, SIL Open Font License): no request leaves the site.
+ * One variable file per family, Latin subset only, which covers every character the site prints.
+ * The weight ranges are the weights the design uses (Inter Tight 400–600, Manrope 400–700).
+ * index.html preloads both files: keep the paths there in step with these.
+ */
+@font-face {
+  font-family: "Inter Tight";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 
 /* Showroom Mono palette + type tokens */
 @theme {
@@ -164,6 +190,7 @@
 @keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 dialog.sheet[open] { animation: sheet-up 0.45s var(--ease-out-soft); }
+.tray-in { animation: sheet-up 0.45s var(--ease-out-soft); }
 dialog.modal[open] { animation: fade-in 0.25s ease-out; }
 dialog.lightbox[open] { animation: fade-in 0.2s ease-out; }
 dialog.modal { scrollbar-width: thin; scrollbar-color: rgb(11 13 16 / 0.25) transparent; }

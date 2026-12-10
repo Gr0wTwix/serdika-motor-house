@@ -52,3 +52,14 @@ export interface FaqItem {
   q: string;
   a: string;
 }
+
+/** One row of the opening hours. */
+export interface OpeningHours {
+  /** Label as printed, e.g. "Monday – Friday". */
+  days: string;
+  /** Weekdays this row covers, in JavaScript's numbering: 0 = Sunday … 6 = Saturday. */
+  weekdays: number[];
+  /** 24-hour "HH:MM". Both `null` = by appointment only. */
+  open: string | null;
+  close: string | null;
+}

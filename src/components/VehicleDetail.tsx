@@ -1,15 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Lightbox } from "./Lightbox";
-import { getDossier } from "../data/dossier";
+import { getDossier, type InspectionItem } from "../data/dossier";
 import { site } from "../data/site";
 import type { Vehicle } from "../data/types";
 import { vehicles, vehicleTitle } from "../data/vehicles";
-import { formatKm, formatPrice } from "../lib/format";
+import { financeExample } from "../lib/finance";
+import { formatKm, formatNumber, formatPrice, formatPriceExact } from "../lib/format";
+import { CompareButton, SaveButton } from "./BuyerTools";
+import { FinanceCalculator } from "./FinanceCalculator";
 import { ArrowLeft, Check } from "./Icons";
 import { Img } from "./Img";
 import { useInquiry } from "./Inquiry";
 import { VehicleCard } from "./VehicleCard";
-import { INVENTORY_HREF, inventoryReturnHref } from "../lib/router";
+import { INVENTORY_HREF, inventoryReturnHref, usePageMeta } from "../lib/router";
 
 /**
  * Related cars ranked by how a buyer would compare them: price first, then intended use.
@@ -28,11 +31,26 @@ function similarVehicles(v: Vehicle, count = 3) {
     .slice(0, count);
 }
 
+/** "Passed" / "Noted" label of an inspection item. Phones show it beside the heading, wider screens beside the result. */
+function InspectionBadge({ status, className }: { status: InspectionItem["status"]; className: string }) {
+  const good = status === "good";
+  return (
+    <span
+      className={`mt-0.5 shrink-0 rounded-full px-2.5 py-0.5 text-[0.6875rem] font-semibold uppercase tracking-[0.1em] ${
+        good ? "bg-ink text-paper" : "border border-ink/30 text-ink"
+      } ${className}`}
+    >
+      {good ? "Passed" : "Noted"}
+    </span>
+  );
+}
+
 export function VehicleDetail({ v }: { v: Vehicle }) {
   const openInquiry = useInquiry();
   const [active, setActive] = useState(0);
   const [viewer, setViewer] = useState<number | null>(null);
   const ctaRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
   const [ctaGone, setCtaGone] = useState(false);
 
   // Show the compact enquiry bar (phones) once the main buttons have scrolled away.
@@ -42,7 +60,12 @@ export function VehicleDetail({ v }: { v: Vehicle }) {
       frame = 0;
       const el = ctaRef.current;
       // 80px = fixed header height; buttons tucked under the header count as gone.
-      if (el) setCtaGone(el.getBoundingClientRect().bottom < 80);
+      if (!el) return;
+      const gone = el.getBoundingClientRect().bottom < 80;
+      setCtaGone(gone);
+      // Tell the compare tray how much room the phone enquiry bar takes, so it docks above it.
+      // The bar is hidden on wide screens, where its height reads as 0.
+      document.documentElement.style.setProperty("--dock-offset", `${gone ? (barRef.current?.offsetHeight ?? 0) : 0}px`);
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(check);
@@ -54,22 +77,18 @@ export function VehicleDetail({ v }: { v: Vehicle }) {
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
+      document.documentElement.style.removeProperty("--dock-offset");
     };
   }, [v.slug]);
   const title = vehicleTitle(v);
 
-  useEffect(() => {
-    setActive(0);
-    const prevTitle = document.title;
-    const meta = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-    const prevDesc = meta?.content ?? "";
-    document.title = `${v.year} ${title} — ${formatPrice(v.price)} | ${site.name} (demo)`;
-    if (meta) meta.content = `${v.year} ${title}, ${formatKm(v.mileageKm)}, ${v.fuel.toLowerCase()}, ${v.transmission.toLowerCase()}. ${v.summary} Sample listing on a demo website.`;
-    return () => {
-      document.title = prevTitle;
-      if (meta) meta.content = prevDesc;
-    };
-  }, [v, title]);
+  usePageMeta(
+    `${v.year} ${title} — ${formatPrice(v.price)} | ${site.name} (demo)`,
+    `${v.year} ${title}, ${formatKm(v.mileageKm)}, ${v.fuel.toLowerCase()}, ${v.transmission.toLowerCase()}. ${v.summary} Sample listing on a demo website.`,
+  );
+
+  // Another car (from "Comparable cars") starts at its first photo.
+  useEffect(() => setActive(0), [v]);
 
   const photo = v.photos[active] ?? v.photos[0]!;
   const dossier = useMemo(() => getDossier(v), [v]);
@@ -96,6 +115,7 @@ export function VehicleDetail({ v }: { v: Vehicle }) {
     ["Previous owners", String(v.owners)],
   ];
   const similar = useMemo(() => similarVehicles(v), [v]);
+  const example = useMemo(() => financeExample(v.price), [v.price]);
 
   return (
     <main id="main" className="theme-light bg-paper pt-[4.5rem] text-ink max-lg:pb-20 lg:pt-20">
@@ -172,6 +192,14 @@ export function VehicleDetail({ v }: { v: Vehicle }) {
             </h1>
             <p className="mt-6 font-display text-3xl font-medium tracking-tight">{formatPrice(v.price)}</p>
             <p className="mt-1 text-sm text-muted-ink">Illustrative demo price · sample listing</p>
+            {/* Same function and same assumptions as the calculator below, spelled out next to the figure. */}
+            <p className="mt-3 text-sm text-muted-ink">
+              <a href="#finance" className="link-underline font-semibold text-ink">
+                For example {formatPriceExact(example.monthly)} a month
+              </a>{" "}
+              with {formatNumber(Math.round(site.finance.depositShare * 100))}% deposit over {example.months} months at{" "}
+              {formatNumber(example.ratePercent)}% a year. Illustration, not a finance offer.
+            </p>
 
             <ul className="mt-8 grid grid-cols-2 border-t border-ink/10">
               {[
@@ -196,6 +224,10 @@ export function VehicleDetail({ v }: { v: Vehicle }) {
               <button type="button" className="btn btn-ghost-light w-full" onClick={() => openInquiry({ mode: "visit", vehicleSlug: v.slug })}>
                 Book a viewing
               </button>
+            </div>
+            <div className="mt-3 grid grid-cols-2 gap-3">
+              <SaveButton v={v} variant="button" />
+              <CompareButton v={v} variant="button" />
             </div>
           </div>
         </aside>
@@ -224,6 +256,14 @@ export function VehicleDetail({ v }: { v: Vehicle }) {
           </ul>
         </section>
 
+        <section id="finance" aria-labelledby="finance-title">
+          <div className="flex flex-wrap items-baseline justify-between gap-3">
+            <h2 id="finance-title" className="text-3xl tracking-tight">Monthly payment</h2>
+            <span className="text-xs text-muted-ink">Illustration · not a finance offer</span>
+          </div>
+          <FinanceCalculator key={v.slug} price={v.price} />
+        </section>
+
         {/* Evidence: inspection, history, warranty */}
         <section aria-labelledby="inspection-title">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
@@ -235,23 +275,11 @@ export function VehicleDetail({ v }: { v: Vehicle }) {
               <div key={it.area} className="grid gap-1 border-b border-ink/10 py-4 text-[0.9375rem] sm:grid-cols-[13rem_1fr] sm:gap-6">
                 <dt className="flex items-start justify-between gap-3 font-semibold sm:justify-start">
                   {it.area}
-                  <span
-                    className={`mt-0.5 shrink-0 rounded-full px-2.5 py-0.5 text-[0.6875rem] font-semibold uppercase tracking-[0.1em] sm:hidden ${
-                      it.status === "good" ? "bg-ink text-paper" : "border border-ink/30 text-ink"
-                    }`}
-                  >
-                    {it.status === "good" ? "Passed" : "Noted"}
-                  </span>
+                  <InspectionBadge status={it.status} className="sm:hidden" />
                 </dt>
                 <dd className="flex items-start justify-between gap-4 text-ink/80">
                   <span>{it.result}</span>
-                  <span
-                    className={`mt-0.5 hidden shrink-0 rounded-full px-2.5 py-0.5 text-[0.6875rem] font-semibold uppercase tracking-[0.1em] sm:inline-block ${
-                      it.status === "good" ? "bg-ink text-paper" : "border border-ink/30 text-ink"
-                    }`}
-                  >
-                    {it.status === "good" ? "Passed" : "Noted"}
-                  </span>
+                  <InspectionBadge status={it.status} className="hidden sm:inline-block" />
                 </dd>
               </div>
             ))}
@@ -319,6 +347,7 @@ export function VehicleDetail({ v }: { v: Vehicle }) {
 
       {/* Phones: a slim bar keeps the enquiry one tap away after the main buttons scroll off */}
       <div
+        ref={barRef}
         className={`fixed inset-x-0 bottom-0 z-30 border-t border-ink/10 bg-paper px-4 py-3 shadow-[0_-8px_24px_rgb(11_13_16/0.06)] transition-transform duration-300 lg:hidden ${
           ctaGone ? "translate-y-0" : "translate-y-full"
         }`}

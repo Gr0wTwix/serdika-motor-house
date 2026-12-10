@@ -91,7 +91,9 @@ export function Lightbox({ photos, index, onIndex, onClose, label }: Props) {
           <div className="flex items-center justify-between gap-4 px-4 py-3 sm:px-6">
             <p className="text-sm text-paper/85" aria-live="polite">
               <span className="font-semibold text-paper">{i + 1}</span> / {n}
-              <span className="ml-3 hidden text-paper/70 sm:inline">{photo.alt}</span>
+              {/* Phones have no room to show the description, but screen readers still get it. */}
+              <span className="sr-only">: </span>
+              <span className="sr-only text-paper/70 sm:not-sr-only sm:ml-3">{photo.alt}</span>
             </p>
             <div className="flex items-center gap-2">
               {canCrop && (
@@ -121,7 +123,8 @@ export function Lightbox({ photos, index, onIndex, onClose, label }: Props) {
             <button
               type="button"
               className={`absolute inset-0 block h-full w-full ${zoom ? "cursor-zoom-out" : "cursor-zoom-in"}`}
-              aria-label={zoom ? "Zoom out" : "Zoom in on this photo"}
+              // The label replaces the image's own alt text, so it carries the description too.
+              aria-label={`${zoom ? "Zoom out" : "Zoom in"}: ${photo.alt}`}
               onClick={(e) => {
                 setOrigin(originFrom(e));
                 setZoom((z) => !z);
