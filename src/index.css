@@ -1,4 +1,7 @@
-@import "tailwindcss";
+/* Class names are read from the site's own files only (src/ and 404.html), not from tests, scripts or docs. */
+@import "tailwindcss" source(none);
+@source "./";
+@source "../404.html";
 
 /*
  * Self-hosted typefaces (Fontsource packages, SIL Open Font License): no request leaves the site.
