@@ -331,20 +331,20 @@ export function InquiryProvider({ children }: { children: ReactNode }) {
                       value={visitTime}
                       onChange={(e) => setVisitTime(e.target.value)}
                       aria-invalid={errors.time ? true : undefined}
-                      aria-describedby={[dayHours && `${uid}-time-hint`, errors.time && `${uid}-time-err`].filter(Boolean).join(" ") || undefined}
+                      aria-describedby={`${uid}-time-hint${errors.time ? ` ${uid}-time-err` : ""}`}
                     >
                       <option value="" disabled>Choose a time</option>
                       {slots.map((t) => (
                         <option key={t} value={t}>{t}</option>
                       ))}
                     </select>
-                    {dayHours && (
-                      <p id={`${uid}-time-hint`} className="mt-1.5 text-xs text-muted-ink">
-                        {isByAppointment(dayHours)
+                    {/* Always in the page, so screen readers announce the hours when the date changes the list of times. */}
+                    <p id={`${uid}-time-hint`} aria-live="polite" className={dayHours ? "mt-1.5 text-xs text-muted-ink" : "sr-only"}>
+                      {dayHours &&
+                        (isByAppointment(dayHours)
                           ? `${dayHours.days} is by appointment: we will confirm the time with you.`
-                          : `${dayHours.days}: open ${hoursLabel(dayHours)}.`}
-                      </p>
-                    )}
+                          : `${dayHours.days}: open ${hoursLabel(dayHours)}.`)}
+                    </p>
                     {err("time")}
                   </div>
                 </>
