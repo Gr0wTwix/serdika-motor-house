@@ -7,5 +7,5 @@ export default defineConfig({
   server: { port: 5183, strictPort: true },
   preview: { port: 5184, strictPort: true },
   // Unit tests cover pure logic and config files only, so they run in plain Node.
-  test: { environment: "node", include: ["tests/**/*.test.ts"] },
+  test: { environment: "node", include: ["tests/**/*.test.{ts,tsx}"] },
 });
