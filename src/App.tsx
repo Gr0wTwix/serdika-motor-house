@@ -16,6 +16,7 @@ import {
   replaceSearch,
   savedScroll,
   scrollToHash,
+  useCanonical,
   useLinkInterception,
   useLocation,
   usePageMeta,
@@ -85,6 +86,7 @@ export default function App() {
   }, []);
 
   useReveal(route);
+  useCanonical(loc.search);
 
   const vehicle = loc.vehicle ? getVehicle(loc.vehicle) : undefined;
 

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Page not found | Serdika Motor House (demo)</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#0b0d10" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- Same stylesheet as the app. No script: this page is plain HTML, served for unknown addresses. -->
+    <link rel="stylesheet" href="/src/index.css" />
+  </head>
+  <body>
+    <div class="theme-dark flex min-h-[100svh] flex-col bg-ink text-paper">
+      <header class="border-b border-white/10">
+        <div class="container-wide flex h-[4.5rem] items-center lg:h-20">
+          <a href="/" class="inline-flex min-h-11 items-center text-paper" aria-label="Serdika Motor House, home">
+            <span class="inline-flex flex-col leading-none">
+              <span class="font-display text-[1.05rem] font-semibold tracking-[0.32em]">SERDIKA</span>
+              <span class="mt-1 text-[0.625rem] font-semibold tracking-[0.42em] text-current/60">MOTOR HOUSE</span>
+            </span>
+          </a>
+        </div>
+      </header>
+
+      <main id="main" class="container-wide flex flex-1 flex-col justify-center py-20">
+        <p class="eyebrow text-silver">Error 404</p>
+        <h1 class="h-section mt-5 max-w-[16ch]">This page is not in the showroom.</h1>
+        <p class="mt-6 max-w-md text-paper/75">
+          The address may be mistyped, or the page may have moved. The cars are still where you left them.
+        </p>
+        <div class="mt-10 flex flex-wrap items-center gap-3">
+          <a href="/" class="btn btn-silver">Back to the home page</a>
+          <a href="/?page=inventory" class="btn btn-ghost-dark">Browse the inventory</a>
+        </div>
+      </main>
+
+      <footer class="border-t border-white/10">
+        <div class="container-wide py-6 text-xs text-muted">
+          <p>Serdika Motor House is a fictional dealership. This website is a demo.</p>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>

@@ -8,6 +8,8 @@ import type { OpeningHours, Photo } from "./types";
 export const site = {
   demo: true,
   name: "Serdika Motor House",
+  /** Public address, without a trailing slash. Used for canonical links, the sitemap and link previews. */
+  url: "https://serdika-motor-house.vercel.app",
   shortName: "Serdika",
   tagline: "Curated performance and luxury cars",
   city: "Sofia",

@@ -12,6 +12,15 @@
     <meta property="og:title" content="Serdika Motor House (demo)" />
     <meta property="og:description" content="Curated performance and luxury cars in Sofia, Bulgaria. Fictional dealership with sample inventory." />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Serdika Motor House" />
+    <!-- Keep the address in step with site.url in src/data/site.ts (checked by tests/seo.test.ts).
+         There is no canonical link here on purpose: src/lib/router.ts sets it for the page being shown. -->
+    <meta property="og:url" content="https://serdika-motor-house.vercel.app/" />
+    <meta property="og:image" content="https://serdika-motor-house.vercel.app/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Serdika Motor House: exceptional cars, chosen with care in Sofia. Portfolio demo of a fictional dealership." />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 
     <link rel="preconnect" href="https://images.unsplash.com" crossorigin />

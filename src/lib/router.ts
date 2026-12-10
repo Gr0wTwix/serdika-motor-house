@@ -1,4 +1,9 @@
 import { useEffect, useSyncExternalStore } from "react";
+import { site } from "../data/site";
+import { getVehicle } from "../data/vehicles";
+import { canonicalPath } from "./routes";
+
+export { INVENTORY_HREF, SELL_HREF, vehicleHref } from "./routes";
 
 /**
  * Minimal router. Pages are selected by query string so the site works on any static host
@@ -123,6 +128,36 @@ export function usePageMeta(title: string, description: string) {
   }, [title, description]);
 }
 
-export const vehicleHref = (slug: string) => `/?vehicle=${encodeURIComponent(slug)}`;
-export const INVENTORY_HREF = "/?page=inventory";
-export const SELL_HREF = "/?page=sell";
+/**
+ * Keeps <link rel="canonical"> and og:url on the address of the page being shown.
+ * The tag is added here and not in index.html: every page is served from that one file, so a fixed
+ * tag would call each car page a copy of the home page. A car that is not listed gets no canonical
+ * and a noindex tag instead.
+ */
+export function useCanonical(search: string) {
+  useEffect(() => {
+    const path = canonicalPath(search, (slug) => !!getVehicle(slug));
+    const head = document.head;
+    let link = head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    let robots = head.querySelector<HTMLMetaElement>('meta[name="robots"]');
+    const ogUrl = head.querySelector<HTMLMetaElement>('meta[property="og:url"]');
+    if (path) {
+      if (!link) {
+        link = document.createElement("link");
+        link.rel = "canonical";
+        head.append(link);
+      }
+      link.href = site.url + path;
+      if (ogUrl) ogUrl.content = site.url + path;
+      robots?.remove();
+    } else {
+      link?.remove();
+      if (!robots) {
+        robots = document.createElement("meta");
+        robots.name = "robots";
+        robots.content = "noindex";
+        head.append(robots);
+      }
+    }
+  }, [search]);
+}
