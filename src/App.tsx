@@ -1,4 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { ComparePage, SavedPage } from "./components/BuyerPages";
+import { CompareTray } from "./components/BuyerTools";
 import { Featured, MakesStrip } from "./components/Featured";
 import { Header } from "./components/Header";
 import { Hero } from "./components/Hero";
@@ -8,6 +10,7 @@ import { Faq, Footer, SellTrade, Services, Story, Visit } from "./components/Sec
 import { NotFound, VehicleDetail } from "./components/VehicleDetail";
 import { site } from "./data/site";
 import { getVehicle, vehicles } from "./data/vehicles";
+import { useCompare } from "./lib/buyer-stores";
 import { defaultFilters, filtersFromSearch, filtersToSearch, type Filters } from "./lib/filters";
 import { useReveal } from "./lib/reveal";
 import {
@@ -89,11 +92,15 @@ export default function App() {
   useCanonical(loc.search);
 
   const vehicle = loc.vehicle ? getVehicle(loc.vehicle) : undefined;
+  // The compare tray is docked at the bottom on every page except the comparison itself.
+  const showTray = useCompare().length > 0 && loc.page !== "compare";
 
   let page;
   if (loc.page === "vehicle") page = vehicle ? <VehicleDetail v={vehicle} /> : <NotFound />;
   else if (loc.page === "inventory") page = <InventoryPage search={loc.search} />;
   else if (loc.page === "sell") page = <SellPage />;
+  else if (loc.page === "saved") page = <SavedPage />;
+  else if (loc.page === "compare") page = <ComparePage search={loc.search} />;
   else page = <Home />;
 
   return (
@@ -104,6 +111,13 @@ export default function App() {
       <Header alwaysSolid={loc.page !== "home"} current={loc.page} />
       {page}
       <Footer />
+      {showTray && (
+        <>
+          {/* Room for the docked tray (and the phone enquiry bar under it), so the end of the footer stays readable. */}
+          <div aria-hidden className="h-[calc(4.5rem+var(--dock-offset,0px))] bg-ink" />
+          <CompareTray />
+        </>
+      )}
     </InquiryProvider>
   );
 }

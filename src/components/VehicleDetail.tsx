@@ -6,6 +6,7 @@ import type { Vehicle } from "../data/types";
 import { vehicles, vehicleTitle } from "../data/vehicles";
 import { financeExample } from "../lib/finance";
 import { formatKm, formatNumber, formatPrice, formatPriceExact } from "../lib/format";
+import { CompareButton, SaveButton } from "./BuyerTools";
 import { FinanceCalculator } from "./FinanceCalculator";
 import { ArrowLeft, Check } from "./Icons";
 import { Img } from "./Img";
@@ -49,6 +50,7 @@ export function VehicleDetail({ v }: { v: Vehicle }) {
   const [active, setActive] = useState(0);
   const [viewer, setViewer] = useState<number | null>(null);
   const ctaRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
   const [ctaGone, setCtaGone] = useState(false);
 
   // Show the compact enquiry bar (phones) once the main buttons have scrolled away.
@@ -58,7 +60,12 @@ export function VehicleDetail({ v }: { v: Vehicle }) {
       frame = 0;
       const el = ctaRef.current;
       // 80px = fixed header height; buttons tucked under the header count as gone.
-      if (el) setCtaGone(el.getBoundingClientRect().bottom < 80);
+      if (!el) return;
+      const gone = el.getBoundingClientRect().bottom < 80;
+      setCtaGone(gone);
+      // Tell the compare tray how much room the phone enquiry bar takes, so it docks above it.
+      // The bar is hidden on wide screens, where its height reads as 0.
+      document.documentElement.style.setProperty("--dock-offset", `${gone ? (barRef.current?.offsetHeight ?? 0) : 0}px`);
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(check);
@@ -70,6 +77,7 @@ export function VehicleDetail({ v }: { v: Vehicle }) {
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
+      document.documentElement.style.removeProperty("--dock-offset");
     };
   }, [v.slug]);
   const title = vehicleTitle(v);
@@ -217,6 +225,10 @@ export function VehicleDetail({ v }: { v: Vehicle }) {
                 Book a viewing
               </button>
             </div>
+            <div className="mt-3 grid grid-cols-2 gap-3">
+              <SaveButton v={v} variant="button" />
+              <CompareButton v={v} variant="button" />
+            </div>
           </div>
         </aside>
 
@@ -244,7 +256,7 @@ export function VehicleDetail({ v }: { v: Vehicle }) {
           </ul>
         </section>
 
-        <section id="finance" aria-labelledby="finance-title" className="scroll-mt-28">
+        <section id="finance" aria-labelledby="finance-title">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <h2 id="finance-title" className="text-3xl tracking-tight">Monthly payment</h2>
             <span className="text-xs text-muted-ink">Illustration · not a finance offer</span>
@@ -335,6 +347,7 @@ export function VehicleDetail({ v }: { v: Vehicle }) {
 
       {/* Phones: a slim bar keeps the enquiry one tap away after the main buttons scroll off */}
       <div
+        ref={barRef}
         className={`fixed inset-x-0 bottom-0 z-30 border-t border-ink/10 bg-paper px-4 py-3 shadow-[0_-8px_24px_rgb(11_13_16/0.06)] transition-transform duration-300 lg:hidden ${
           ctaGone ? "translate-y-0" : "translate-y-full"
         }`}

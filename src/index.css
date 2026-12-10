@@ -190,6 +190,7 @@
 @keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 dialog.sheet[open] { animation: sheet-up 0.45s var(--ease-out-soft); }
+.tray-in { animation: sheet-up 0.45s var(--ease-out-soft); }
 dialog.modal[open] { animation: fade-in 0.25s ease-out; }
 dialog.lightbox[open] { animation: fade-in 0.2s ease-out; }
 dialog.modal { scrollbar-width: thin; scrollbar-color: rgb(11 13 16 / 0.25) transparent; }

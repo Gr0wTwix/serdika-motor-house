@@ -1,6 +1,7 @@
 import { vehicles, vehicleTitle } from "../data/vehicles";
 import { formatPrice } from "../lib/format";
 import { INVENTORY_HREF, vehicleHref } from "../lib/router";
+import { SaveButton } from "./BuyerTools";
 import { ArrowRight, ArrowUpRight } from "./Icons";
 import { Img } from "./Img";
 import { SpecLine } from "./VehicleCard";
@@ -54,49 +55,49 @@ export function Featured() {
         </div>
 
         <div className="mt-12 grid gap-x-8 gap-y-12 md:grid-cols-2 lg:mt-16">
-          {/* Lead vehicle: wide cinematic frame with caption overlay */}
-          <a href={vehicleHref(lead.slug)} className="group relative block md:col-span-2" data-reveal>
-            <div className="zoom-frame relative aspect-[4/5] bg-ink sm:aspect-[16/10] lg:aspect-[21/9]">
-              <Img photo={lead.photos[0]!} sizes="100vw" style={{ objectPosition: "50% 82%" }} />
-              <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-ink/90 via-ink/40 to-transparent" />
-              <div className="theme-dark absolute inset-x-0 bottom-0 flex flex-col gap-4 p-6 text-paper sm:flex-row sm:items-end sm:justify-between sm:p-8">
-                <div>
-                  <p className="eyebrow text-silver">{lead.make}</p>
-                  <h3 className="mt-2 text-4xl tracking-tight sm:text-5xl">{lead.model}</h3>
-                  <SpecLine v={lead} className="mt-4 text-paper/75" />
+          {/* Lead vehicle: wide cinematic frame with caption overlay. The heart sits beside the link, not inside it. */}
+          <div className="relative md:col-span-2" data-reveal>
+            <a href={vehicleHref(lead.slug)} className="group relative block">
+              <div className="zoom-frame relative aspect-[4/5] bg-ink sm:aspect-[16/10] lg:aspect-[21/9]">
+                <Img photo={lead.photos[0]!} sizes="100vw" style={{ objectPosition: "50% 82%" }} />
+                <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-ink/90 via-ink/40 to-transparent" />
+                <div className="theme-dark absolute inset-x-0 bottom-0 flex flex-col gap-4 p-6 text-paper sm:flex-row sm:items-end sm:justify-between sm:p-8">
+                  <div>
+                    <p className="eyebrow text-silver">{lead.make}</p>
+                    <h3 className="mt-2 text-4xl tracking-tight sm:text-5xl">{lead.model}</h3>
+                    <SpecLine v={lead} className="mt-4 text-paper/75" />
+                  </div>
+                  <div className="flex items-center gap-4">
+                    <p className="font-display text-2xl tracking-tight">{formatPrice(lead.price)}</p>
+                    <span className="grid size-12 place-items-center rounded-full bg-paper text-ink transition-transform duration-500 group-hover:rotate-45">
+                      <ArrowUpRight />
+                    </span>
+                  </div>
                 </div>
-                <div className="flex items-center gap-4">
-                  <p className="font-display text-2xl tracking-tight">{formatPrice(lead.price)}</p>
-                  <span className="grid size-12 place-items-center rounded-full bg-paper text-ink transition-transform duration-500 group-hover:rotate-45">
-                    <ArrowUpRight />
-                  </span>
-                </div>
+                <span className="sr-only">View details for {vehicleTitle(lead)}</span>
               </div>
-              <span className="sr-only">View details for {vehicleTitle(lead)}</span>
-            </div>
-          </a>
+            </a>
+            <SaveButton v={lead} className="absolute right-3 top-3" />
+          </div>
 
           {rest.map((v, i) => (
-            <a
-              key={v.slug}
-              href={vehicleHref(v.slug)}
-              className="group block"
-              data-reveal
-              style={{ ["--reveal-delay" as string]: `${(i + 1) * 120}ms` }}
-            >
-              <div className="zoom-frame relative aspect-[16/10] bg-paper-2">
-                <Img photo={v.photos[0]!} sizes="(min-width: 768px) 48vw, 100vw" maxWidth={1920} />
-              </div>
-              <div className="mt-5 flex items-start justify-between gap-4">
-                <div>
-                  <p className="eyebrow text-muted-ink">{v.make}</p>
-                  <h3 className="h-card mt-2">{v.model}</h3>
+            <div key={v.slug} className="relative" data-reveal style={{ ["--reveal-delay" as string]: `${(i + 1) * 120}ms` }}>
+              <a href={vehicleHref(v.slug)} className="group block">
+                <div className="zoom-frame relative aspect-[16/10] bg-paper-2">
+                  <Img photo={v.photos[0]!} sizes="(min-width: 768px) 48vw, 100vw" maxWidth={1920} />
                 </div>
-                <p className="shrink-0 pt-6 font-display text-lg font-medium tracking-tight">{formatPrice(v.price)}</p>
-              </div>
-              <SpecLine v={v} className="mt-4 border-t border-ink/10 pt-4 text-muted-ink" />
-              <span className="sr-only">View details for {vehicleTitle(v)}</span>
-            </a>
+                <div className="mt-5 flex items-start justify-between gap-4">
+                  <div>
+                    <p className="eyebrow text-muted-ink">{v.make}</p>
+                    <h3 className="h-card mt-2">{v.model}</h3>
+                  </div>
+                  <p className="shrink-0 pt-6 font-display text-lg font-medium tracking-tight">{formatPrice(v.price)}</p>
+                </div>
+                <SpecLine v={v} className="mt-4 border-t border-ink/10 pt-4 text-muted-ink" />
+                <span className="sr-only">View details for {vehicleTitle(v)}</span>
+              </a>
+              <SaveButton v={v} className="absolute right-2 top-2" />
+            </div>
           ))}
         </div>
       </div>

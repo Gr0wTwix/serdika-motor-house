@@ -3,7 +3,7 @@ import { site } from "../data/site";
 import { getVehicle } from "../data/vehicles";
 import { canonicalPath } from "./routes";
 
-export { INVENTORY_HREF, SELL_HREF, vehicleHref } from "./routes";
+export { compareHref, INVENTORY_HREF, SAVED_HREF, SELL_HREF, vehicleHref } from "./routes";
 
 /**
  * Minimal router. Pages are selected by query string so the site works on any static host
@@ -12,8 +12,10 @@ export { INVENTORY_HREF, SELL_HREF, vehicleHref } from "./routes";
  *   /?page=inventory     inventory
  *   /?page=sell          sell or trade
  *   /?vehicle=<slug>     vehicle detail
+ *   /?page=saved         saved cars
+ *   /?page=compare&cars=<slug>,<slug>   comparison
  */
-export type Page = "home" | "inventory" | "sell" | "vehicle";
+export type Page = "home" | "inventory" | "sell" | "vehicle" | "saved" | "compare";
 
 const subscribe = (cb: () => void) => {
   window.addEventListener("popstate", cb);
@@ -46,7 +48,7 @@ export function useLocation() {
   const params = new URLSearchParams(window.location.search);
   const vehicle = params.get("vehicle");
   const p = params.get("page");
-  const page: Page = vehicle ? "vehicle" : p === "inventory" || p === "sell" ? p : "home";
+  const page: Page = vehicle ? "vehicle" : p === "inventory" || p === "sell" || p === "saved" || p === "compare" ? p : "home";
   return { key, page, vehicle, search: window.location.search, hash: window.location.hash };
 }
 
